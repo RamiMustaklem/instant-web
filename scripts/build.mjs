@@ -17,6 +17,8 @@ const SRC = path.join(ROOT, 'src');
 const DIST = path.join(ROOT, 'dist');
 const VERCEL_OUT = path.join(ROOT, '.vercel', 'output');
 
+export const config = JSON.parse(await readFile(path.join(ROOT, 'instant.config.json'), 'utf8'));
+
 export const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -116,7 +118,7 @@ export async function build() {
   );
   const js = minifyJs(await readFile(path.join(SRC, 'js/app.js'), 'utf8'));
   const speculation = JSON.stringify({
-    prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/assets/*' } }] }, eagerness: 'moderate' }],
+    prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/assets/*' } }] }, eagerness: config.prerender?.eagerness ?? 'moderate' }],
   });
 
   const scriptHashes = new Set([cspHash(js), cspHash(speculation)]);
@@ -186,15 +188,18 @@ export async function build() {
   );
 
   // ---- Security + cache headers
+  const extra = (directive) => (config.csp?.[directive] ?? []).join(' ');
+  const withExtra = (directive, base) => `${directive} ${[base, extra(directive)].filter(Boolean).join(' ')}`;
   const csp = [
     "default-src 'none'",
     `script-src ${[...scriptHashes].join(' ')}`,
     `style-src ${[...styleHashes].join(' ')}`,
-    "img-src 'self' data:",
-    "font-src 'self'",
-    "connect-src 'self'",
+    withExtra('img-src', "'self' data:"),
+    withExtra('font-src', "'self'"),
+    withExtra('connect-src', "'self'"),
     "manifest-src 'self'",
-    "form-action 'self'",
+    withExtra('form-action', "'self'"),
+    ...(config.csp?.['frame-src']?.length ? [`frame-src ${extra('frame-src')}`] : []),
     "base-uri 'none'",
     "frame-ancestors 'none'",
     "require-trusted-types-for 'script'",

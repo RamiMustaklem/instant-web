@@ -11,12 +11,18 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs",
     "gate": "npm run build && npm run check",
-    "serve": "node scripts/serve.mjs",
+    "new:page": "node scripts/new-page.mjs",
+    "serve": "npm run build && node scripts/serve.mjs",
     "test": "playwright test",
     "verify": "npm run gate && npm test"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RamiMustaklem/instant-web.git"
   }
 }

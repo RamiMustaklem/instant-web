@@ -1,24 +1,3 @@
 <!--page {"title": "Home", "description": "A zero-runtime static site that loads in one round trip."}-->
-<h1>Instant by default</h1>
-<p class="lead">This page is plain HTML with inlined CSS. It fits in the first network round trip, and other pages are prerendered before you click.</p>
-
-<section aria-labelledby="native-h">
-  <h2 id="native-h">Native interactivity, zero JS</h2>
-
-  <details>
-    <summary>How does this disclosure work?</summary>
-    <p>It is a <code>&lt;details&gt;</code> element. The browser handles state, keyboard and accessibility.</p>
-  </details>
-
-  <button type="button" popovertarget="tip">Show a popover</button>
-  <div id="tip" popover>
-    <p>Popover API: top layer, light dismiss and Escape handling, all built in.</p>
-  </div>
-</section>
-
-<section aria-labelledby="enhance-h">
-  <h2 id="enhance-h">Small, safe enhancement</h2>
-  <p>One delegated listener in <code>app.js</code> handles every <code>data-action</code>. It only writes with <code>textContent</code>, and Trusted Types blocks HTML injection anyway.</p>
-  <p><code id="install-cmd">npm run verify</code></p>
-  <button type="button" data-action="copy" data-target="install-cmd">Copy command</button>
-</section>
+<h1>Your site starts here</h1>
+<p class="lead">Replace this page with real content. Add more pages with <code>npm run new:page &lt;slug&gt;</code>.</p>

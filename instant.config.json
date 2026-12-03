@@ -1,0 +1,24 @@
+{
+  "$comment": "Owner-controlled. Agents cannot edit this file (see .claude/hooks/guard.mjs and CODEOWNERS).",
+  "budgets": {
+    "htmlGzipBytes": 14336,
+    "inlineJsBytes": 10240,
+    "assetBytes": 204800
+  },
+  "performance": {
+    "$comment": "Measured in tests/gates on a throttled mobile profile against the local server.",
+    "lcpMs": 1500,
+    "cls": 0.01
+  },
+  "prerender": {
+    "eagerness": "moderate"
+  },
+  "csp": {
+    "$comment": "Extra sources added on top of the strict defaults. Each entry is a deliberate, reviewed exception.",
+    "img-src": [],
+    "font-src": [],
+    "connect-src": [],
+    "form-action": [],
+    "frame-src": []
+  }
+}

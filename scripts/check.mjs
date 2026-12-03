@@ -9,10 +9,12 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const DIST = path.join(ROOT, 'dist');
 
+// Budgets live in instant.config.json (owner-controlled). 14 KB ≈ the first TCP round trip.
+const { budgets } = JSON.parse(await readFile(path.join(ROOT, 'instant.config.json'), 'utf8'));
 export const BUDGETS = {
-  htmlCompressedBytes: 14 * 1024, // fits the first TCP round trip (initial congestion window)
-  inlineJsBytes: 10 * 1024,
-  assetBytes: 200 * 1024,
+  htmlCompressedBytes: budgets.htmlGzipBytes,
+  inlineJsBytes: budgets.inlineJsBytes,
+  assetBytes: budgets.assetBytes,
 };
 
 const failures = [];
@@ -65,7 +67,7 @@ const HTML_RULES = [
 ];
 for (const dir of ['pages', 'partials']) {
   for (const file of (await walk(path.join(SRC, dir))).filter((f) => f.endsWith('.html'))) {
-    scan(file, await readFile(file, 'utf8'), HTML_RULES);
+    scan(file, await readFile(file, 'utf8'), [...HTML_RULES, [/\bTODO\b/, 'unfinished TODO placeholder']]);
   }
 }
 
@@ -133,7 +135,7 @@ const headers = await readFile(path.join(DIST, '_headers'), 'utf8').catch(() => 
 for (const required of ["require-trusted-types-for 'script'", "default-src 'none'", "frame-ancestors 'none'", "base-uri 'none'"]) {
   if (!headers.includes(required)) fail('dist/_headers', `CSP missing ${required}`);
 }
-if (/unsafe-inline|unsafe-eval/.test(headers)) fail('dist/_headers', 'CSP must not use unsafe-inline / unsafe-eval');
+if (/unsafe-inline|unsafe-eval|unsafe-hashes|\*(?![.\w])/.test(headers.split('\n').find((l) => l.includes('Content-Security-Policy')) ?? '')) fail('dist/_headers', 'CSP must not use unsafe-inline / unsafe-eval / unsafe-hashes or bare * wildcards');
 
 // ---------- Report
 console.table(summary);

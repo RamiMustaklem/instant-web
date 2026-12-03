@@ -1,9 +1,10 @@
+// Owner-controlled gate tests. They run against every built page; add app tests in tests/app/.
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const report = JSON.parse(await readFile(path.resolve(import.meta.dirname, '../build-report.json'), 'utf8'));
+const report = JSON.parse(await readFile(path.resolve(import.meta.dirname, '../../build-report.json'), 'utf8'));
 const routes = report.pages.filter((p) => p.route).map((p) => p.route);
 
 for (const route of routes) {
@@ -53,24 +54,6 @@ for (const route of routes) {
     });
   });
 }
-
-test('copy action writes to clipboard and announces it', async ({ page, context, browserName }) => {
-  test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium-only in Playwright');
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Copy command' }).click();
-  await expect(page.getByRole('status')).toHaveText('Copied to clipboard');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm run verify');
-});
-
-test('popover opens without JS', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Show a popover' }).click();
-  await expect(page.locator('#tip')).toBeVisible();
-  await context.close();
-});
 
 test('unknown URL returns the 404 page', async ({ request }) => {
   const res = await request.get('/does-not-exist/');
