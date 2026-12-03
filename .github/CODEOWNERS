@@ -1,0 +1,14 @@
+# Owner-controlled: the gates, budgets, CSP, CI, agent hooks and dependencies.
+# Enforced when branch protection on main requires code-owner review.
+/scripts/               @RamiMustaklem
+/tests/gates/           @RamiMustaklem
+/instant.config.json    @RamiMustaklem
+/playwright.config.mjs  @RamiMustaklem
+/package.json           @RamiMustaklem
+/package-lock.json      @RamiMustaklem
+/.github/               @RamiMustaklem
+/.claude/settings.json  @RamiMustaklem
+/.claude/hooks/         @RamiMustaklem
+/.claude/skills/        @RamiMustaklem
+/AGENTS.md              @RamiMustaklem
+/CLAUDE.md              @RamiMustaklem
