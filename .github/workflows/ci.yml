@@ -6,7 +6,8 @@ on:
   pull_request:
 
 jobs:
-  verify:
+  e2e:
+    name: verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,12 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Build + static gates (budgets, lint, native-first, CSP)
-        run: pnpm gate
-      - run: pnpm exec playwright install --with-deps chromium
-      - name: Browser gates + app tests (axe, CSP runtime, Trusted Types, keyboard, LCP/CLS)
-        run: pnpm test
+      - name: Pack the harness, create a project from it, run every gate and browser test
+        run: pnpm e2e
         env:
           CI: true

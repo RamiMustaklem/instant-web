@@ -1,94 +1,93 @@
-# instant-web
+# instant
 
 [![CI](https://github.com/RamiMustaklem/instant-web/actions/workflows/ci.yml/badge.svg)](https://github.com/RamiMustaklem/instant-web/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-An **agent-first** static site starter. Agents write the code. Gates, hooks and a separate reviewer agent decide what ships.
-**Astro** compiles reusable components to plain HTML at build time. Each page inlines its CSS and ships JS only where a component needs it. There is no framework runtime.
+A versioned **agent harness** for static Astro sites. Agents write the code; gates, hooks and a separate reviewer agent decide what ships.
+Components compile to plain HTML. Each page inlines its CSS and ships JS only where a component needs it, with no framework runtime.
 
 ```
-implementer agent ──edit──► hooks: pnpm gate ──git commit──► gate + reviewer agent ──► commit ──git push──► CI ──► edge
-                                  │                                   │
-                       build · budgets · lint ·            intent · native-first · reuse ·
-                       native-first advice · CSP           a11y · security · tests
+implementer agent ──edit──► gate ──git commit──► gate + reviewer agent ──► commit ──git push──► CI ──► edge
 ```
+
+The harness is one package, **`@ramimustaklem/instant`**. Projects pin a version, and updating means bumping it.
 
 ## Start a project
 
 ```bash
-gh repo create my-site --template RamiMustaklem/instant-web --private --clone
+pnpm dlx "github:RamiMustaklem/instant-web#instant-v0.3.0&path:/packages/instant" create my-site \
+  --spec "github:RamiMustaklem/instant-web#instant-v0.3.0&path:/packages/instant"
 cd my-site
-pnpm install                       # also points git at .githooks/
-pnpm exec playwright install chromium
+pnpm install && pnpm exec playwright install chromium
+# fill in src/data/site.json and AGENTS.project.md, then:
 pnpm verify
-claude --agent implementer         # then describe what to build
+claude --agent implementer
 ```
 
-## What ships with it
+Once the package is on npm, this becomes `pnpm dlx @ramimustaklem/instant create my-site`.
+
+## What a project gets
+
+| | Owned by | |
+|---|---|---|
+| `AGENTS.md`, `CLAUDE.md` | harness | The rulebook for any agent |
+| `.claude/agents/implementer.md`, `reviewer.md` | harness | Builder and read-only reviewer |
+| `.claude/skills/instant-*` | harness | `instant-add-page`, `instant-add-component`, `instant-native-first` |
+| `.claude/settings.json` | harness | Wires the hooks from `node_modules/@ramimustaklem/instant/hooks/` |
+| `tests/gates/`, `playwright.config.mjs` | harness | axe (light and dark), CSP runtime, Trusted Types, keyboard, LCP/CLS |
+| `.githooks/pre-commit` | harness | Runs `pnpm gate` for any tool |
+| `AGENTS.project.md` | you | Project rules and context, read by both agents |
+| `instant.config.json` | you | Budgets, performance thresholds, CSP exceptions |
+| `astro.config.mjs` | you | Must include `instant()` |
+| `src/`, `public/`, `tests/app/` | agents | The site and its tests |
+
+**Harness files** are copied in by `instant sync` and listed in `.instant/manifest.json`. `pnpm gate` fails if any was edited locally. In CI it also fails if they're older than the installed package version. To customize, add your own skills and agents under other names, write rules in `AGENTS.project.md`, and use `instant.config.json`.
+
+## Commands (inside a project)
 
 | | |
 |---|---|
-| `AGENTS.md` | The rulebook, for any agent tool |
-| `.claude/agents/implementer.md` | Implementation agent: reuse first, native first, test everything, commit through review |
-| `.claude/agents/reviewer.md` | Read-only reviewer agent: intent, native-first, reuse, accessibility, security, tests. Ends with `VERDICT: APPROVE` or `CHANGES_REQUESTED`. |
-| `.claude/skills/` | `add-page`, `add-component`, `native-first` |
-| `.claude/hooks/guard.mjs` | Blocks edits to owner-controlled files and dependency changes, and routes `git commit` / `git push` through review |
-| `.claude/hooks/review.mjs` | `git commit` runs `pnpm gate`, then `claude -p --agent reviewer` on the staged diff. Approval is stored per staged tree, and `git push` needs every commit approved. |
-| `.claude/hooks/gate.mjs` | Runs `pnpm gate` after each edit, and the full suite before the agent can finish |
-| `.githooks/pre-commit` | Runs `pnpm gate` on every commit from any tool |
-| `src/components/` | `Section`, `Card`, `Disclosure` (details), `Popover`, `Modal` (dialog + Invoker Commands), `CopyButton` (the JS pattern) |
-| `/styleguide/` | Every component rendered once. Not indexed; app tests run against it. |
-
-Reviews are saved in `.git/instant-review/`. To read the latest: `node .claude/hooks/review.mjs last`.
-To use a different reviewer (another agent CLI), set `INSTANT_REVIEW_CMD` to a command that reads the prompt on stdin and prints a review ending in a verdict line.
-
-## Commands
-
-| | |
-|---|---|
-| `pnpm dev` | Astro dev server with live reload |
-| `pnpm gate` | Build, postbuild (CSP headers, `llms.txt`, sitemap) and static checks. **This is the deploy command on every host.** |
-| `pnpm test` | Browser gates (axe light and dark, CSP runtime, Trusted Types, keyboard, LCP/CLS) plus `tests/app/` |
+| `pnpm dev` | Astro dev server |
+| `pnpm gate` | Harness check, build (with CSP headers, sitemap and `llms.txt`), and static checks |
+| `pnpm test` | Gate tests plus your `tests/app/` |
 | `pnpm verify` | Everything |
-| `pnpm serve` | Serve `dist/` with the production headers |
-| `pnpm new:page <slug> ["Title"] [--nav]` | Create a page with the right structure |
-| `pnpm new:component <Name>` | Create a component and add it to the styleguide |
+| `pnpm new:page <slug> ["Title"] [--nav]` / `pnpm new:component <Name>` | Generators |
+| `pnpm instant sync` | Bring the harness files up to the installed version |
+| `pnpm instant review last` | Show the reviewer's review of `HEAD` |
 
-## Gates
+## Updating a project
 
-- **Budgets:** 14 KB gzipped HTML and 10 KB of JS per page, 200 KB per asset, LCP ≤ 1.5 s and CLS ≤ 0.01 on a throttled mobile profile
-- **Astro rules:** no `client:*` islands or UI frameworks, no `set:html` or `is:inline` outside layouts, no `define:vars`, no `<ClientRouter>`, no inline `style=` or `on*=`
-- **Security:** no HTML string sinks or `eval`; a hash-based CSP with Trusted Types, checked for strictness and at runtime
-- **Native-first advisor:** flags JS that has a native equivalent (visibility toggles, scroll listeners, JS validation, manual positioning, scripted dialogs and popovers…). The reviewer blocks any that aren't justified.
-- **Structure:** one `h1`, title and description, image size and `alt`, explicit button types, no broken internal links, token-only colors, no TODOs
+```bash
+pnpm add -D "github:RamiMustaklem/instant-web#instant-v0.3.1&path:/packages/instant"   # or a version once on npm
+pnpm instant sync        # updates agents, skills, gate tests…
+pnpm verify && git commit -am "Update instant harness to 0.3.1"
+```
 
-## Owner controls
+Hooks, checks and the build integration update with the package itself. `sync` updates the copied files. Dependabot opens the version-bump PRs, and that PR's CI fails until you run `sync`, which is deliberate.
 
-- `instant.config.json`: budgets, performance thresholds, prerender eagerness, CSP exceptions
-- `.github/CODEOWNERS` covers gates, layouts, config, CI, the agent harness and dependencies. Turn on *Require review from Code Owners* and make CI a required check on `main`.
-- Set `INSTANT_UNLOCK=1` in your own shell to let an agent edit protected files on purpose. It doesn't skip the review.
+## How the review works
 
-## Why it's fast
+`git commit` (from Claude Code) runs `pnpm gate`, then `claude -p --agent reviewer` on the staged diff. Only `VERDICT: APPROVE` lets the commit through. The approval is stored per staged tree in `.git/instant-review/`, and `git push` requires every unpushed commit to be approved. Set `INSTANT_REVIEW_CMD` to use a different reviewer CLI (it reads the prompt on stdin).
 
-- CSS is inlined (`build.inlineStylesheets: 'always'`), so there are no render-blocking requests
-- JS is bundled per component and shipped only on pages that use it. The starter home page ships 0 bytes.
-- Speculation Rules prerender same-site links; cross-document View Transitions animate page changes with no JS
-- `astro:assets` produces responsive WebP/AVIF with width and height; `/assets/` is cached for a year
+## Recommended repo settings (per project)
 
-## Deploy
+- **Ruleset on `main`:** require a pull request; require status check `verify`; block force pushes and deletion.
+- If you have a second reviewer: require review from Code Owners (`.github/CODEOWNERS`, after replacing `@OWNER`).
 
-| Host | Setup |
-|---|---|
-| **Netlify** | Import the repo. `netlify.toml` runs `pnpm gate` → `dist`. `_headers` applies the CSP. |
-| **Vercel** | Import the repo. `vercel.json` runs `pnpm gate`, which writes `.vercel/output/` (Build Output API v3) with the headers. On the first deploy, check the response headers to confirm the CSP. |
-| **Cloudflare Pages** | Build command `pnpm gate`, output `dist`. `_headers` applies, and 103 Early Hints are automatic. |
+## Developing the harness
 
-## Known limits
+```
+packages/instant/
+  bin/instant.mjs     CLI
+  lib/                integration, postbuild (CSP/llms.txt), check, sync, create, new, serve
+  hooks/              guard, gate, review (run from node_modules in projects)
+  managed/            files synced into projects
+  starter/            files copied once by `create`
+scripts/e2e.mjs       pack → create → install → verify → tamper check
+```
 
-- The reviewer runs on your Claude Code login and adds roughly a minute per commit. Each commit is one review.
-- The guard hook is a strong guardrail, not a sandbox. CODEOWNERS plus branch protection is the real enforcement.
-- The CSP is site-wide (the union of all page hashes).
-- Automated accessibility checks catch only part of the real problems, so the reviewer and a manual pass still matter.
+- `pnpm e2e` runs the whole flow against the packed tarball (`CHROME_PATH=…` to use an installed Chrome).
+- **Release:** bump `packages/instant/package.json`, add a `CHANGELOG.md` entry, then push the tag `instant-v<version>`. The release workflow runs e2e, creates a GitHub release, and publishes to npm if the `NPM_TOKEN` secret is set.
 
 ## License
 

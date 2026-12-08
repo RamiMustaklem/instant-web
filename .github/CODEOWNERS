@@ -1,16 +1,1 @@
-# Owner-controlled: gates, budgets, CSP, layouts, CI, agent harness and dependencies.
-# Enforced when branch protection on main requires code-owner review.
-/scripts/               @RamiMustaklem
-/tests/gates/           @RamiMustaklem
-/src/layouts/           @RamiMustaklem
-/instant.config.json    @RamiMustaklem
-/astro.config.mjs       @RamiMustaklem
-/tsconfig.json          @RamiMustaklem
-/playwright.config.mjs  @RamiMustaklem
-/package.json           @RamiMustaklem
-/pnpm-lock.yaml         @RamiMustaklem
-/.github/               @RamiMustaklem
-/.githooks/             @RamiMustaklem
-/.claude/               @RamiMustaklem
-/AGENTS.md              @RamiMustaklem
-/CLAUDE.md              @RamiMustaklem
+* @RamiMustaklem

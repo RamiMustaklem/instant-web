@@ -1,0 +1,46 @@
+name: Release
+
+# Push a tag like instant-v0.3.0 to release. Projects can install that tag straight from git:
+#   pnpm add -D "github:RamiMustaklem/instant-web#instant-v0.3.0&path:/packages/instant"
+# If the NPM_TOKEN secret is set, the same version is also published to npm.
+
+on:
+  push:
+    tags: ['instant-v*']
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Tag matches package version
+        run: |
+          v=$(node -p "require('./packages/instant/package.json').version")
+          [ "instant-v$v" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME != instant-v$v"; exit 1; }
+      - run: pnpm e2e
+        env:
+          CI: true
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${GITHUB_REF_NAME#instant-v}
+          notes=$(awk "/^## $v/{f=1;next}/^## /{f=0}f" packages/instant/CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" --title "instant $v" --notes "${notes:-See CHANGELOG.md}"
+      - name: Publish to npm (when NPM_TOKEN is set)
+        if: ${{ env.NPM_TOKEN != '' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        working-directory: packages/instant
+        run: pnpm publish --no-git-checks

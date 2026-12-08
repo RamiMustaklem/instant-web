@@ -1,0 +1,18 @@
+# Owner-controlled: harness files, project config, layouts, CI and dependencies.
+# Enforced only when branch protection requires code-owner review (needs a second reviewer).
+# Replace @OWNER with your GitHub username or team.
+/AGENTS.md               @OWNER
+/AGENTS.project.md       @OWNER
+/CLAUDE.md               @OWNER
+/.claude/                @OWNER
+/.githooks/              @OWNER
+/.instant/               @OWNER
+/tests/gates/            @OWNER
+/playwright.config.mjs   @OWNER
+/instant.config.json     @OWNER
+/astro.config.mjs        @OWNER
+/tsconfig.json           @OWNER
+/package.json            @OWNER
+/pnpm-lock.yaml          @OWNER
+/src/layouts/            @OWNER
+/.github/                @OWNER
