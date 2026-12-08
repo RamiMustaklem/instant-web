@@ -2,5 +2,5 @@
   "name": "Instant Web",
   "url": "https://example.com",
   "lang": "en",
-  "description": "A zero-runtime static site that loads in one round trip."
+  "description": "A static site that loads in one round trip."
 }

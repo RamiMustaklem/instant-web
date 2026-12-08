@@ -1,0 +1,28 @@
+---
+// A titled region. Gives screen readers a named landmark via aria-labelledby.
+// Sections after the first skip rendering work until scrolled near (content-visibility).
+interface Props {
+  title: string;
+  /** Heading level inside the page outline. Default 2. */
+  level?: 2 | 3;
+  id?: string;
+}
+const { title, level = 2, id } = Astro.props;
+const headingId = id ?? `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}-h`;
+const Heading = `h${level}`;
+---
+
+<section aria-labelledby={headingId}>
+  <Heading id={headingId}>{title}</Heading>
+  <slot />
+</section>
+
+<style>
+  section {
+    margin-block: var(--space-4);
+  }
+  section + section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 20rem;
+  }
+</style>

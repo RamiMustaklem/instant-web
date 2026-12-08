@@ -1,0 +1,28 @@
+---
+// Copies the text of another element. The pattern for a component that genuinely needs JS:
+// - markup works (or degrades) without JS,
+// - the <script> is bundled by Astro and shipped ONLY on pages that use this component,
+// - one delegated listener, DOM writes via textContent only.
+interface Props {
+  /** id of the element whose text is copied. */
+  target: string;
+  label?: string;
+}
+const { target, label = 'Copy' } = Astro.props;
+---
+
+<button type="button" data-copy={target}>{label}</button>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-copy]');
+    if (!button) return;
+    const source = document.getElementById(button.dataset.copy ?? '');
+    if (!source) return;
+    const status = document.getElementById('status');
+    navigator.clipboard.writeText(source.textContent?.trim() ?? '').then(
+      () => status && (status.textContent = 'Copied to clipboard'),
+      () => status && (status.textContent = 'Copy failed')
+    );
+  });
+</script>

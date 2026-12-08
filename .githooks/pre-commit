@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs for every commit, from any tool or person (installed by `pnpm install` via core.hooksPath).
+# The Claude Code commit hook additionally runs the reviewer agent.
+[ "$INSTANT_REVIEW_ACTIVE" = "1" ] && exit 0
+echo "instant-web: running pnpm gate…"
+pnpm -s gate > /tmp/instant-gate.log 2>&1 || { tail -40 /tmp/instant-gate.log; echo "✗ pnpm gate failed; commit aborted."; exit 1; }

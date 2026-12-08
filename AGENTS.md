@@ -1,57 +1,67 @@
 # Agent rules for this repo
 
-This site ships plain HTML, inlined CSS and a tiny amount of JS. There is no framework runtime, and it must stay that way.
-**Deterministic gates decide what ships, not your judgement.**
+An agent-first static site. **Astro** compiles components to plain HTML at build time, so pages ship inlined CSS and JS only where a component needs it, with no framework runtime.
+You build. **Deterministic gates and a separate reviewer agent decide what ships.**
+
+In Claude Code, start as the implementation agent: `claude --agent implementer`. Its instructions are in `.claude/agents/implementer.md`.
 
 ## How you are checked
 
-In Claude Code, `.claude/settings.json` runs hooks automatically:
+| When | What runs | Where |
+|---|---|---|
+| Every edit in `src/`, `public/`, `tests/` | `pnpm gate`: build, budgets, lint, native-first advice, CSP | `.claude/hooks/gate.mjs` |
+| `git commit` | `pnpm gate`, then the **reviewer agent** on the staged diff. Commits only on `VERDICT: APPROVE`. | `.claude/hooks/review.mjs`, `.claude/agents/reviewer.md` |
+| Any commit, any tool | `pnpm gate` | `.githooks/pre-commit` |
+| `git push` | Blocked unless every unpushed commit was approved by the reviewer | `.claude/hooks/review.mjs` |
+| Before you can finish | `pnpm gate` plus all browser tests | `.claude/hooks/gate.mjs` |
+| Every PR | Everything above in CI | `.github/workflows/ci.yml` |
 
-- **After every edit** in `src/` or `tests/`: `npm run gate` (build plus static checks). Failures come back to you. Fix them before moving on.
-- **Before you can finish**: the full gate plus the browser tests. You can't end the session while they fail.
-- **Owner-controlled files are write-blocked** (listed below). The guard also blocks adding or removing npm packages.
-
-Other agents and humans: run `npm run verify` and make sure it's green before saying anything is done.
+Not using Claude Code? Run `pnpm verify` before saying anything is done, and have the change reviewed against `.claude/agents/reviewer.md`.
 
 ## Where things go
 
 | Path | What goes there |
 |---|---|
-| `src/pages/*.html` | One file per route. `pricing.html` → `/pricing/`. Create pages with `npm run new:page -- <slug> "Title" [--nav]`. |
-| `src/partials/*.html` | Shared fragments, included with `{{> name}}`. The nav is in `header.html`; links need `data-nav`. |
-| `src/layout.html` | The single document shell. Change rarely. |
-| `src/styles/tokens.css` | The only place raw colors, fonts and sizes are defined. Restyle the site here. |
-| `src/styles/base.css` | Everything else. Uses `var(--token)` only. |
-| `src/js/app.js` | The only JS: one delegated click listener plus the `actions` map. |
-| `src/public/` | Copied as-is. Files in `src/public/assets/` get content-hashed and cached forever. |
-| `src/data/site.json` | Site-wide variables (`{{site.name}}`, `{{site.url}}`). Set `url` to the real domain. |
-| `tests/app/` | Your Playwright tests for this site's behaviour. |
-| `examples/demo/` | A reference demo (details, popover, copy button, image). Not built. |
+| `src/pages/` | Routes. `pricing.astro` → `/pricing/`. Create with `pnpm new:page <slug> "Title" [--nav]`. |
+| `src/components/` | Reusable `.astro` components with typed props, a scoped `<style>`, and a `<script>` only if needed. Create with `pnpm new:component Name`. |
+| `src/pages/styleguide.astro` | Every component and variant, rendered once (`/styleguide/`, not indexed). Tests run against it. |
+| `src/data/` | Data rendered at build time (`site.json`, lists as JSON, or content collections). |
+| `src/styles/tokens.css` | The only place raw colors, fonts and sizes live. Restyle the site here. You may add tokens. |
+| `src/styles/base.css` | Small global base. Prefer component styles. |
+| `src/assets/` | Source images for `astro:assets` `<Image>`. |
+| `public/` | Files copied as-is (favicon, robots extras). |
+| `tests/app/` | Your Playwright tests: one per component or behaviour. |
 
-## Owner-controlled (read-only for agents)
+## Owner-controlled (write-blocked for agents)
 
-`scripts/`, `tests/gates/`, `instant.config.json` (budgets, performance thresholds, CSP exceptions), `playwright.config.mjs`, `package.json`, `package-lock.json`, `.github/`, `.claude/` (settings, hooks, skills), `AGENTS.md`, `CLAUDE.md`.
+`scripts/`, `tests/gates/`, `src/layouts/`, `instant.config.json` (budgets, LCP/CLS, CSP exceptions), `astro.config.mjs`, `tsconfig.json`, `playwright.config.mjs`, `package.json`, `pnpm-lock.yaml`, `.github/`, `.githooks/`, `.claude/`, `.git/`, `AGENTS.md`, `CLAUDE.md`. Adding or removing dependencies is blocked as well.
 
-If one of these blocks you, **stop and explain the problem to the user**. Don't work around it: no renaming files, no generating code at runtime, no moving logic somewhere the checks don't look.
+If one of these is in your way, **stop and explain the problem to the user**. Never work around it.
 
 ## Hard rules (enforced)
 
-1. **Native HTML first.** Use `<details>`, `<dialog>`, `popover`, `<form>` and plain links before writing JS.
-2. **No HTML string sinks.** No `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval` or `new Function`. Trusted Types makes them throw in production.
-3. **No inline `style=`, no `on*=` handlers, and no `<script>`/`<style>` in pages.** The CSP only allows the build's own hashed inline blocks.
-4. **Templates escape everything.** `{{var}}` is always escaped. There is no raw-output syntax.
-5. **Budgets:** each page ≤ 14 KB gzipped, inline JS ≤ 10 KB, each asset ≤ 200 KB, LCP ≤ 1.5 s and CLS ≤ 0.01 on a throttled mobile profile. Over budget means remove something.
-6. **Images:** always `alt`, `width` and `height`. Prefer SVG or AVIF.
-7. **Accessibility:** zero axe WCAG 2.1 AA violations in light and dark mode. Use real `<button type="…">` elements and a label for every control. Keep headings in order.
-8. **No third-party requests:** no CDNs, fonts, analytics or embeds. External CSS and JS files are rejected too; everything is inlined.
-9. **No TODO placeholders** left in pages or partials.
+1. **pnpm only.**
+2. **Native HTML first.** `<details>`, `<dialog>` + `commandfor`, `popover`, `<form>`, CSS. See the `native-first` skill. The gate prints advice and the reviewer blocks unjustified JS.
+3. **Reuse.** Repeated markup becomes a component. Lists render from data. New components go in the styleguide.
+4. **No frameworks or islands:** no `client:*`, no React/Vue/Svelte/Alpine/htmx, no `<ClientRouter>`.
+5. **No raw HTML output:** no `set:html` or `is:inline` outside `src/layouts/`. `{expressions}` escape automatically.
+6. **No HTML string sinks:** no `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval` or `new Function`. Trusted Types makes them throw in production.
+7. **No inline `style=`, `on*=` or `define:vars`.** The CSP is hash-based.
+8. **Tokens only:** no raw hex, rgb() or hsl() outside `tokens.css`.
+9. **Budgets:** each page ≤ 14 KB gzipped, ≤ 10 KB of JS, each asset ≤ 200 KB, LCP ≤ 1.5 s and CLS ≤ 0.01 on a throttled mobile profile.
+10. **Images:** `astro:assets` `<Image>`, or `<img>` with `alt`, `width` and `height`.
+11. **Accessibility:** zero axe WCAG 2.1 AA violations in light and dark mode. One `<h1>` per page, headings in order, real buttons, labelled controls.
+12. **No third-party requests:** no CDNs, fonts, analytics or embeds unless the owner adds them to `instant.config.json`.
+13. **No TODO placeholders.**
 
 ## Workflow
 
-1. Read the relevant skill in `.claude/skills/`.
-2. Make the change. The hooks run the gate. Fix anything red.
-3. Add or update a test in `tests/app/` for any behaviour you add.
-4. Before finishing, run `npm run verify`, and look at mobile and desktop screenshots of the pages you changed.
-5. Report what you changed, the gzipped size per page (from the check output), and anything you couldn't do within the rules.
+1. Read the matching skill: `add-page`, `add-component` or `native-first`.
+2. Reuse components from `/styleguide/` before creating new ones.
+3. Build. The hooks run the gate; fix anything red.
+4. Add a test in `tests/app/` for any behaviour.
+5. Before finishing, run `pnpm verify` and look at mobile and desktop screenshots of the pages you changed.
+6. Commit or push only when the user asks: `git add …`, then `git commit -m "…"` as its own command so the review runs, then `git push`.
+7. Report what changed, gzipped size and JS per page, LCP, any native-first advice you accepted or justified, and anything you couldn't do.
 
 A human reviews anything that touches forms sending data, auth, payments or third parties.

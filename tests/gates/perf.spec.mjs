@@ -12,7 +12,7 @@ const routes = report.pages.filter((p) => p.route).map((p) => p.route);
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 
 for (const route of routes) {
-  test(`perf ${route}: LCP ≤ ${limits.lcpMs} ms, CLS ≤ ${limits.cls}, one document request, same-origin only`, async ({
+  test(`perf ${route}: LCP ≤ ${limits.lcpMs} ms, CLS ≤ ${limits.cls}, no stylesheet requests, same-origin only`, async ({
     page,
     browserName,
   }) => {
@@ -55,7 +55,7 @@ for (const route of routes) {
     const foreign = requests.filter((r) => !r.url().startsWith(origin) && !r.url().startsWith('data:'));
     expect(foreign.map((r) => r.url()), 'third-party requests').toEqual([]);
 
-    const blocking = requests.filter((r) => ['stylesheet', 'script'].includes(r.resourceType()));
-    expect(blocking.map((r) => r.url()), 'external CSS/JS requests (everything should be inlined)').toEqual([]);
+    const stylesheets = requests.filter((r) => r.resourceType() === 'stylesheet');
+    expect(stylesheets.map((r) => r.url()), 'external stylesheet requests (CSS must be inlined)').toEqual([]);
   });
 }

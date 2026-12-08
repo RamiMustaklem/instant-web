@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import Disclosure from '../components/Disclosure.astro';
+import Popover from '../components/Popover.astro';
+import Modal from '../components/Modal.astro';
+import CopyButton from '../components/CopyButton.astro';
+---
+
+<Base title="Styleguide" description="Every starter component, for agents and reviewers." noindex>
+  <h1>Styleguide</h1>
+  <p class="lead">
+    Every component in <code>src/components/</code>, rendered once. Add new components here.
+    Not listed in the sitemap or <code>llms.txt</code>; tests in <code>tests/app/</code> run against it.
+  </p>
+
+  <Section title="Zero-JS components">
+    <Disclosure summary="Disclosure" group="faq">
+      <p>A <code>&lt;details&gt;</code> element. Same <code>group</code> makes an exclusive accordion.</p>
+    </Disclosure>
+    <Disclosure summary="Another one" group="faq">
+      <p>Opening this closes the first.</p>
+    </Disclosure>
+    <div class="row">
+      <Popover label="Popover" id="tip">
+        <p>Popover API: top layer, light dismiss, Escape. No JS.</p>
+      </Popover>
+      <Modal label="Modal" title="A native dialog" id="demo-dialog">
+        <p>Opened with Invoker Commands. Focus trap, Escape and backdrop come from the browser.</p>
+      </Modal>
+    </div>
+  </Section>
+
+  <Section title="Cards">
+    <div class="grid">
+      <Card title="Fast" href="/">One request per page, prerendered navigation.</Card>
+      <Card title="Safe">Hash-based CSP with Trusted Types.</Card>
+    </div>
+  </Section>
+
+  <Section title="JS only where needed">
+    <p><code id="cmd">pnpm verify</code></p>
+    <CopyButton target="cmd" label="Copy command" />
+  </Section>
+</Base>
+
+<style>
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block: var(--space-3);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-3);
+  }
+</style>

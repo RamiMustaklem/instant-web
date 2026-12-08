@@ -1,28 +1,35 @@
 {
   "name": "instant-web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Zero-runtime static site starter: plain HTML/CSS/JS, enforced by deterministic gates.",
-  "engines": {
-    "node": ">=22"
-  },
-  "scripts": {
-    "build": "node scripts/build.mjs",
-    "check": "node scripts/check.mjs",
-    "gate": "npm run build && npm run check",
-    "new:page": "node scripts/new-page.mjs",
-    "serve": "npm run build && node scripts/serve.mjs",
-    "test": "playwright test",
-    "verify": "npm run gate && npm test"
-  },
-  "devDependencies": {
-    "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2"
-  },
+  "description": "Agent-first static site starter: Astro components compiled to plain HTML, native-first, hash-based CSP, enforced by gates, hooks and a review agent.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/RamiMustaklem/instant-web.git"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/postbuild.mjs",
+    "check": "node scripts/check.mjs",
+    "gate": "pnpm build && pnpm check",
+    "serve": "node scripts/serve.mjs",
+    "test": "playwright test",
+    "verify": "pnpm gate && pnpm test",
+    "new:page": "node scripts/new.mjs page",
+    "new:component": "node scripts/new.mjs component",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2"
   }
 }

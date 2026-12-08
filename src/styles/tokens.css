@@ -7,6 +7,7 @@
   --accent: light-dark(#0b5cd6, #7ab0ff);
   --surface: light-dark(#f3f4f6, #1c1f23);
   --border: light-dark(#d4d7dc, #33373d);
+  --backdrop: rgb(0 0 0 / .5);
 
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;

@@ -1,5 +1,5 @@
 [build]
-  command = "npm run gate"
+  command = "pnpm gate"
   publish = "dist"
 
 [build.environment]
