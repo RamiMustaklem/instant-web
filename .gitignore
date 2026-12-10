@@ -1,6 +1,3 @@
 node_modules/
-dist/
-.vercel/
-build-report.json
-test-results/
-playwright-report/
+*.tgz
+.e2e/

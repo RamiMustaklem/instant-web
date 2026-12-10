@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Harness files + build + static gates
+        run: pnpm gate
+        env:
+          CI: true
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Browser gates + app tests
+        run: pnpm test
+        env:
+          CI: true

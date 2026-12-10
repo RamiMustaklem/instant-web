@@ -1,0 +1,24 @@
+{
+  "name": "@ramimustaklem/instant",
+  "version": "0.3.0",
+  "description": "Agent-first harness for static Astro sites: gates, CSP, native-first rules, implementer + reviewer agents, review-on-commit hooks.",
+  "license": "MIT",
+  "type": "module",
+  "repository": { "type": "git", "url": "https://github.com/RamiMustaklem/instant-web.git", "directory": "packages/instant" },
+  "homepage": "https://github.com/RamiMustaklem/instant-web#readme",
+  "keywords": ["astro", "static-site", "csp", "web-performance", "ai-agents", "claude-code", "harness"],
+  "engines": { "node": ">=22" },
+  "bin": { "instant": "bin/instant.mjs" },
+  "exports": {
+    "./astro": "./lib/integration.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": ["bin", "lib", "hooks", "managed", "starter", "README.md", "CHANGELOG.md", "LICENSE"],
+  "peerDependencies": {
+    "astro": "^7.4.14",
+    "@playwright/test": "^1.65.2",
+    "@axe-core/playwright": "^4.14.1"
+  },
+  "instant": { "packageManager": "pnpm@12.26.0" },
+  "publishConfig": { "access": "public", "provenance": true }
+}

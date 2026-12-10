@@ -6,19 +6,16 @@ on:
   pull_request:
 
 jobs:
-  verify:
+  e2e:
+    name: verify
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Build + static gates (budgets, lint, CSP)
-        run: npm run gate
-      - run: npx playwright install --with-deps chromium
-      - name: Browser gates (axe, CSP runtime, Trusted Types, keyboard)
-        run: npm test
+      - name: Pack the harness, create a project from it, run every gate and browser test
+        run: pnpm e2e
         env:
           CI: true

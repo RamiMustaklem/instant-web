@@ -1,28 +1,10 @@
 {
-  "name": "instant-web",
-  "version": "0.1.0",
+  "name": "instant-web-monorepo",
   "private": true,
   "type": "module",
-  "description": "Zero-runtime static site starter: plain HTML/CSS/JS, enforced by deterministic gates.",
-  "engines": {
-    "node": ">=22"
-  },
+  "packageManager": "pnpm@12.26.0",
+  "engines": { "node": ">=22" },
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "check": "node scripts/check.mjs",
-    "gate": "npm run build && npm run check",
-    "new:page": "node scripts/new-page.mjs",
-    "serve": "npm run build && node scripts/serve.mjs",
-    "test": "playwright test",
-    "verify": "npm run gate && npm test"
-  },
-  "devDependencies": {
-    "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2"
-  },
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/RamiMustaklem/instant-web.git"
+    "e2e": "node scripts/e2e.mjs"
   }
 }

@@ -1,0 +1,26 @@
+---
+// A button that toggles a small overlay (menu, tip, picker). Zero JS: the Popover API handles
+// top-layer rendering, light dismiss, Escape and focus return.
+interface Props {
+  /** Button text (the accessible name). */
+  label: string;
+  id: string;
+}
+const { label, id } = Astro.props;
+---
+
+<button type="button" popovertarget={id}>{label}</button>
+<div id={id} popover>
+  <slot />
+</div>
+
+<style>
+  [popover] {
+    max-width: 20rem;
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--fg);
+  }
+</style>

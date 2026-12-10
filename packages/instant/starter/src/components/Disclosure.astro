@@ -1,0 +1,31 @@
+---
+// Show/hide content with <details>. Zero JS.
+// Give several Disclosures the same `group` to make an exclusive accordion (one open at a time).
+interface Props {
+  summary: string;
+  group?: string;
+  open?: boolean;
+}
+const { summary, group, open = false } = Astro.props;
+---
+
+<details name={group} open={open}>
+  <summary>{summary}</summary>
+  <div class="body"><slot /></div>
+</details>
+
+<style>
+  details {
+    margin-block: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .body {
+    padding-block-start: var(--space-2);
+  }
+</style>

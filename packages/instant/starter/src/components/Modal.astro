@@ -1,0 +1,36 @@
+---
+// A modal dialog. Zero JS: <dialog> + Invoker Commands (commandfor / command="show-modal").
+// The browser handles focus trapping, Escape, the backdrop and returning focus to the opener.
+interface Props {
+  /** Text of the button that opens the dialog. */
+  label: string;
+  title: string;
+  id: string;
+}
+const { label, title, id } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<button type="button" commandfor={id} command="show-modal">{label}</button>
+<dialog id={id} aria-labelledby={titleId} closedby="any">
+  <h2 id={titleId}>{title}</h2>
+  <slot />
+  <button type="button" commandfor={id} command="close">Close</button>
+</dialog>
+
+<style>
+  dialog {
+    max-width: min(32rem, 90vw);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--fg);
+  }
+  dialog::backdrop {
+    background: var(--backdrop);
+  }
+  h2 {
+    margin-block-start: 0;
+  }
+</style>

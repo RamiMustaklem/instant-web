@@ -1,0 +1,6 @@
+{
+  "name": "Instant Web",
+  "url": "https://example.com",
+  "lang": "en",
+  "description": "A static site that loads in one round trip."
+}
